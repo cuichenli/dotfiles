@@ -26,6 +26,12 @@ in
     ${pkgs.mise}/bin/mise install
   '';
 
+  home.activation.nvim-lazy-sync = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    PATH="${lib.makeBinPath [ pkgs.git ]}:$PATH" \
+      $DRY_RUN_CMD ${config.programs.neovim.finalPackage}/bin/nvim --headless "+Lazy! sync" +qa \
+      || echo "Warning: Failed to sync Neovim plugins"
+  '';
+
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
 
@@ -53,6 +59,9 @@ in
 
   programs.neovim = {
     enable = true;
+    extraPackages = with pkgs; [
+      tree-sitter
+    ];
   };
 
   xdg.configFile.nvim = {
