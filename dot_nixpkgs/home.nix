@@ -64,10 +64,30 @@ in
     ];
   };
 
-  xdg.configFile.nvim = {
-    source = ./config/neovim/starter;
-    recursive = true;
+  xdg.configFile = {
+    nvim = {
+      source = ./config/neovim/starter;
+      recursive = true;
+    };
+    "bash/env.sh" = lib.mkIf pkgs.stdenv.isLinux {
+      text = ''
+        case ":$PATH:" in
+          *":$HOME/.nix-profile/bin:"*) ;;
+          *) export PATH="$HOME/.nix-profile/bin:/nix/var/nix/profiles/default/bin:$PATH" ;;
+        esac
+      '';
+    };
+    "environment.d/20-nix-path.conf" = lib.mkIf pkgs.stdenv.isLinux {
+      text = ''
+        PATH=${config.home.homeDirectory}/.nix-profile/bin:/nix/var/nix/profiles/default/bin:$PATH
+        BASH_ENV=${config.home.homeDirectory}/.config/bash/env.sh
+      '';
+    };
   };
+
+  home.sessionPath = [
+    "$HOME/.nix-profile/bin"
+  ];
 
   programs.fzf = {
     enable = true;
